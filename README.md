@@ -23,7 +23,16 @@ python restore.py ORIGINAL MERGED OUT
 
 `ORIGINAL` and `MERGED` are folders with safetensors files or names on the Hugging Face Hub. `OUT` gets an ordinary LoRA adapter (PEFT format) that holds the whole change, including the part that vanished. The program hides 5% of the numbers from itself and tells you how wrong it is on them. Matrices with too few clues are left out and listed.
 
+### A real example
 
+[NeelContractor/grpo-qwen2.5-0.5b-gsm8k](https://huggingface.co/NeelContractor/grpo-qwen2.5-0.5b-gsm8k) is a small reward-trained LoRA for Qwen2.5-0.5B-Instruct. We merged it into bf16 the ordinary way and gave the program nothing but the merged file and the public original.
+
+| | carries this much of the change | wrong by | distance from the true fine-tune (KL per token) |
+|---|---|---|---|
+| merged file | 42.2% | 84.0% | 1.9e-5 |
+| restored adapter | **99.5%** | **6.0%** | **2.6e-7** |
+
+The program's own estimate was close: in the middle matrix it said 4.2%, and it was 4.6%. One of the 168 matrices had too few clues and was left out, and a few small ones (mostly k_proj and v_proj) are wrong by 30% to 48%. The program flags them. It took 14 minutes with two processes on a busy laptop. The distance was measured in 32-bit arithmetic on 16 passages of Python's documentation.
 
 ## Can my model be saved?
 
@@ -35,7 +44,7 @@ There's no fitted number in it, and nothing about the model or the computer. It'
 
 ## Results
 
-**Part of the exam is still running** (99 of 160 authors read). The marks were fixed beforehand ([exam/MARKS.md](exam/MARKS.md)), and misses will stay in.
+**Part of the exam is still running** (110 of 160 authors read). The marks were fixed beforehand ([exam/MARKS.md](exam/MARKS.md)), and misses will stay in.
 
 *Our own ordinary bf16 merges of 33 public adapters, 94 matrices (middle values):*
 
@@ -51,7 +60,7 @@ There's no fitted number in it, and nothing about the model or the computer. It'
 
 - Up to c = 1, some matrices do better than the law. Their training mostly used a few strong directions (the program found 1 to 12 where the rank allows 16 or 32), and that's an easier puzzle than the rank says.
 - Of the 71 matrices with c of at least 2, 71 came back with an error of at most 20%. The middle error is 2.0%, where the merged file itself is wrong by 73%.
-- In merged files that other people published (36 checked pairs so far), the same held for 43 of 43 matrices.
+- In merged files that other people published (41 checked pairs so far), the same held for 52 of 52 matrices.
 
 "Wrong by" means the size of the error divided by the size of the true change. The true change was only used to measure it.
 
