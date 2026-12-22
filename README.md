@@ -44,7 +44,7 @@ There's no fitted number in it, and nothing about the model or the computer. It'
 
 ## Results
 
-**Part of the exam is still running** (110 of 160 authors read). The marks were fixed beforehand ([exam/MARKS.md](exam/MARKS.md)), and misses will stay in.
+The exam is done, and all six marks were reached. They were fixed beforehand ([exam/MARKS.md](exam/MARKS.md)). Notes that belong next to them are in [exam/RESULT.md](exam/RESULT.md).
 
 *Our own ordinary bf16 merges of 33 public adapters, 94 matrices (middle values):*
 
@@ -60,7 +60,10 @@ There's no fitted number in it, and nothing about the model or the computer. It'
 
 - Up to c = 1, some matrices do better than the law. Their training mostly used a few strong directions (the program found 1 to 12 where the rank allows 16 or 32), and that's an easier puzzle than the rank says.
 - Of the 71 matrices with c of at least 2, 71 came back with an error of at most 20%. The middle error is 2.0%, where the merged file itself is wrong by 73%.
-- In merged files that other people published (41 checked pairs so far), the same held for 52 of 52 matrices.
+- In merged files that other people published (61 checked pairs), the same held for 77 of 77 matrices with enough clues that had lost more than a tenth.
+- The self-check was within 5 points of the truth in every matrix with c of at least 1, and it never gave false good news.
+- Matrix completion, a standard method for such puzzles, was farther away in 26 of 27 matrices, although it got the rank and its best setting from the answer key.
+- Compared with the published numbers of [unmerge](https://github.com/abishek-ctrl/unmerge) on its own test adapters, our error is smaller where much had been swallowed (12 of 12 matrices) and larger where almost nothing had been (24 of 24).
 
 "Wrong by" means the size of the error divided by the size of the true change. The true change was only used to measure it.
 
@@ -94,7 +97,7 @@ That gentle training vanishes in bf16 was reported by [Gao and Gao, 2026](https:
 
 ## Who made this
 
-Edgar Uribe, independent researcher. **Nobody outside has reviewed this yet**, so please try to break it, and open an issue when you do.
+Edgar Uribe, independent researcher. Part of [weight-lab](https://edgaruribe369.github.io/weight-lab/). **Nobody outside has reviewed this yet**, so please try to break it, and open an issue when you do.
 
 ## License
 

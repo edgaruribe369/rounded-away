@@ -4,6 +4,8 @@
 - `kept` share of the change that the merged file shows, `wrong0` error of the merged file
 - `wrong` error after restoring, `back` share of the change after restoring, `error` what the program itself says about its error, `k` number of directions it found
 
-Two names are given as the SHA-256 of the name (`author/name`), so that they can be checked without being printed here.
+A few names are given as the SHA-256 of the name (`author/name`), so that they can be checked without being printed here.
 
-This says nothing about how good the adapters are, only what an ordinary bf16 merge does to them. The table for files published by others follows when that part is finished.
+`published_merges.json`: the same for merged files that other people published. Only pairs are listed where the merged file is what its name says (at most 5% of the changes differ from an ordinary bf16 merge of the adapter).
+
+This says nothing about how good the adapters are, only what an ordinary bf16 merge does to them.
