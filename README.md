@@ -67,6 +67,12 @@ The exam is done, and all six marks were reached. They were fixed beforehand ([e
 
 "Wrong by" means the size of the error divided by the size of the true change. The true change was only used to measure it.
 
+### And on a brand-new model?
+
+The adapters above belong to models that are up to two years old. So we fixed three more marks and ran the same program, without changing a line, on **Qwen4-35B-A3B** (December 2026, a mixture of experts). We took all 47 public adapters of it that lose more than a tenth in an ordinary bf16 merge, and two random matrices of each.
+
+**All 84 matrices with c of at least 2 came back with an error of at most 20%.** The middle error is 1.8%, where the merged file itself is wrong by 72%. The 10 matrices with fewer clues stayed wrong by 15% to 73%, and the self-check said so each time. All three marks were reached ([exam/QWEN4.md](exam/QWEN4.md)).
+
 ## What was known before
 
 Three projects published the same basic idea in December 2026, days before us, and we didn't know them when we built this: [lora-archaeology](https://github.com/tcjj3/lora-archaeology), [residual](https://github.com/janaSunrise/residual) and [unmerge](https://github.com/abishek-ctrl/unmerge). All three fit a low-rank change into the rounding intervals. If you need a tool, look at theirs too. What we add:

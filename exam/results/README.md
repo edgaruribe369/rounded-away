@@ -6,6 +6,8 @@
 
 A few names are given as the SHA-256 of the name (`author/name`), so that they can be checked without being printed here.
 
+`qwen4.json`: our own merges of public adapters of Qwen4-35B-A3B, two matrices each.
+
 `published_merges.json`: the same for merged files that other people published. Only pairs are listed where the merged file is what its name says (at most 5% of the changes differ from an ordinary bf16 merge of the adapter).
 
 This says nothing about how good the adapters are, only what an ordinary bf16 merge does to them.
