@@ -29,18 +29,18 @@ python restore.py ORIGINAL MERGED OUT
 
 | | carries this much of the change | wrong by | distance from the true fine-tune (KL per token) |
 |---|---|---|---|
-| merged file | 42.2% | 84.0% | 1.9e-5 |
-| restored adapter | **99.5%** | **6.0%** | **2.6e-7** |
+| merged file | 42.2% | 84.0% | 5.3e-5 |
+| restored adapter | **99.5%** | **6.0%** | **2.4e-7** |
 
-The program's own estimate was close: in the middle matrix it said 4.2%, and it was 4.6%. One of the 168 matrices had too few clues and was left out, and a few small ones (mostly k_proj and v_proj) are wrong by 30% to 48%. The program flags them. It took 14 minutes with two processes on a busy laptop. The distance was measured in 32-bit arithmetic on 16 passages of Python's documentation.
+The program's own estimate was close: in the middle matrix it said 4.2%, and it was 4.6%. One of the 168 matrices had too few clues and was left out, and a few small ones (mostly k_proj and v_proj) are wrong by 30% to 48%. The program flags them. It took 14 minutes with two processes on a busy laptop. The distance was measured in 32-bit arithmetic on 240 short texts of five kinds (documentation, program code, manual pages, Wikipedia, conversations). If both models are stored in 8 bits afterwards, the restored one is still 11% closer. In 4 bits, the coarse storage covers up the difference.
 
 ## Can my model be saved?
 
-One number decides: **c = moved weights / unknowns**. Moved weights are the ones that differ between the merged file and the original. An m × n matrix with a LoRA of rank r has r(m + n − r) unknowns. For ordinary changes and floating-point formats, the best possible error e follows
+One number decides: **c = moved weights / unknowns**. Moved weights are the ones that differ between the merged file and the original. An m × n matrix with a LoRA of rank r has r(m + n − r) unknowns. While at most about a third of the weights have moved, the best possible error e in a floating-point format follows
 
 $$e\,(\ln(1/e)+1.594)=0.883/c .$$
 
-There's no fitted number in it, and nothing about the model or the computer. It's derived in the [paper](paper/rounded-away.pdf). One step of the derivation is heuristic, so we tested it. Below about half a moved weight per unknown, almost nothing comes back. `python restore.py law` prints the table.
+There's no fitted number in it, and nothing about the model or the computer. It's derived in the [paper](paper/rounded-away.pdf). One step of the derivation is heuristic, so we tested it. For bigger changes, where most weights have moved, results are usually better than this formula. Below about half a moved weight per unknown, almost nothing comes back. `python restore.py law` prints the table.
 
 ## Results
 
@@ -75,22 +75,26 @@ The adapters above belong to models that are up to two years old. So we fixed th
 
 ## What was known before
 
-Three projects published the same basic idea in December 2026, days before us, and we didn't know them when we built this: [lora-archaeology](https://github.com/tcjj3/lora-archaeology), [residual](https://github.com/janaSunrise/residual) and [unmerge](https://github.com/abishek-ctrl/unmerge). All three fit a low-rank change into the rounding intervals. If you need a tool, look at theirs too. What we add:
+Three projects published the same basic idea in December 2026: [residual](https://github.com/janaSunrise/residual) and [lora-archaeology](https://github.com/tcjj3/lora-archaeology) days before us, [unmerge](https://github.com/abishek-ctrl/unmerge) on the same day. We didn't know them when we built this. All three fit a low-rank change into the rounding intervals. If you need a tool, look at theirs too. What we add:
 
 - a law that says beforehand how much can come back, and when nothing will,
 - a self-check, so that you don't have to trust the answer,
-- theorems about how much every stored number contributes and what no method can beat,
+- theorems for idealized cases about how much every stored number contributes and what no method can beat,
 - an exam with many public adapters and marks fixed beforehand.
 
-That gentle training vanishes in bf16 was reported by [Gao and Gao, 2026](https://arxiv.org/abs/2610.41073) and others. To avoid the loss in the first place, see [fair-merge](https://github.com/edgaruribe369/fair-merge).
+That gentle training vanishes in bf16 has been described since late 2025 and was measured several times in 2026, for example by [Gao and Gao](https://arxiv.org/abs/2610.41073). To avoid the loss in the first place, see [fair-merge](https://github.com/edgaruribe369/fair-merge).
 
 ## What it can't do
 
 - It needs the exact original, in the same format as the merged file.
-- It's made for merges with ordinary rounding. Files that were rounded at random are a different puzzle.
+- It's made for merges with ordinary rounding. If a file was rounded at random, the answer is useless, and the self-check says so.
 - Low-rank changes only. After full fine-tuning there are as many unknowns as numbers.
 - Near c = 1 it can get stuck with part of the answer. The self-check shows it.
 - It takes seconds to minutes per matrix on a processor.
+
+## Before you publish a merged file
+
+If the original is public, a merged file usually gives the adapter away too, even where rounding removed most of its effect. If your adapter has to stay private, keep the merged file private as well.
 
 ## Files
 
