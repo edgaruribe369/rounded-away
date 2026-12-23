@@ -32,11 +32,11 @@ python restore.py ORIGINAL MERGED OUT
 | merged file | 42.2% | 84.0% | 5.3e-5 |
 | restored adapter | **99.5%** | **6.0%** | **2.4e-7** |
 
-The program's own estimate was close: in the middle matrix it said 4.2%, and it was 4.6%. One of the 168 matrices had too few clues and was left out, and a few small ones (mostly k_proj and v_proj) are wrong by 30% to 48%. The program flags them. It took 14 minutes with two processes on a busy laptop. The distance was measured in 32-bit arithmetic on 240 short texts of five kinds (documentation, program code, manual pages, Wikipedia, conversations). If both models are stored in 8 bits afterwards, the restored one is still 11% closer. In 4 bits, the coarse storage covers up the difference.
+The program's own estimate was close: in the middle matrix it said 4.2%, and it was 4.6%. One of the 168 matrices had too few clues and was left out. One large matrix and 22 small ones (k_proj and v_proj) are wrong by 31% to 48%. The program flags them. It took 14 minutes with two processes on a busy laptop. The distance was measured in 32-bit arithmetic on 240 short texts of five kinds (documentation, program code, manual pages, Wikipedia, conversations). If both models are stored in 8 bits afterwards, the restored one is still 11% closer. In 4 bits, the coarse storage covers up the difference.
 
 ## Can my model be saved?
 
-One number decides: **c = moved weights / unknowns**. Moved weights are the ones that differ between the merged file and the original. An m × n matrix with a LoRA of rank r has r(m + n − r) unknowns. While at most about a third of the weights have moved, the best possible error e in a floating-point format follows
+One number decides: **c = moved weights / unknowns**. Moved weights are the ones that differ between the merged file and the original. An m × n matrix with a LoRA of rank r has r(m + n − r) unknowns. While at most about a third of the weights have moved, the best possible error e in a floating-point format closely follows
 
 $$e\,(\ln(1/e)+1.594)=0.883/c .$$
 
@@ -87,9 +87,10 @@ That gentle training vanishes in bf16 has been described since late 2025 and was
 ## What it can't do
 
 - It needs the exact original, in the same format as the merged file.
-- It's made for merges with ordinary rounding. If a file was rounded at random, the answer is useless, and the self-check says so.
+- It's made for merges with ordinary rounding. If a file was rounded at random, the answer is bad, and the self-check says so.
 - Low-rank changes only. After full fine-tuning there are as many unknowns as numbers.
-- Near c = 1 it can get stuck with part of the answer. The self-check shows it.
+- It can get stuck with part of the answer, mostly near c = 1, but it also happened at c = 3.5 and 3.7. The self-check shows it.
+- Without the adapter you don't know its true rank. The c in the report counts only the directions that were found, so it is too large if some are missing. Trust the self-check.
 - It takes seconds to minutes per matrix on a processor.
 
 ## Before you publish a merged file
